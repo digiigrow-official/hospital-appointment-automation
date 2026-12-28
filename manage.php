@@ -42,7 +42,7 @@ public_header('Your appointment');
   <p class="mb-1"><strong><?= e(fmt_date($a['appt_date'])) ?>, <?= e(fmt_time($a['appt_time'])) ?></strong></p>
   <p class="mb-1"><?= e($a['doctor']) ?>, <?= e($a['department']) ?></p>
   <?php if ($m = setting('address_map')): ?>
-    <p class="mb-0"><?= preg_match('#^https?://\S+$#', $m) ? '<a href="' . e($m) . '" rel="noopener">Directions to the clinic</a>' : e($m) ?></p>
+    <p class="mb-0"><?= preg_replace_callback('#https?://\S+#', fn($u) => '<br><a href="' . $u[0] . '" rel="noopener">Directions to the clinic</a>', e($m)) ?></p>
   <?php endif ?>
   <?php if ($ahead !== null): ?><p class="mt-3 mb-0"><strong><?= $ahead === 0 ? 'You are next.' : "$ahead ahead of you." ?></strong> Refresh this page for the latest position.</p><?php endif ?>
 

@@ -3,7 +3,7 @@ require __DIR__ . '/../app/bootstrap.php';
 require __DIR__ . '/../app/layout.php';
 require_login('admin');
 $fields = [
-    'clinic_name' => ['Clinic name', ''], 'address_map' => ['Address or Google Maps link', 'Sent with confirmations and reminders.'],
+    'clinic_name' => ['Clinic name', ''], 'address_map' => ['Address and Google Maps link', 'You can enter both, with a space between them. Sent with confirmations and reminders.'],
     'reception_phone' => ['Reception mobile', 'Shown to patients and used for emergency alerts.'], 'owner_phone' => ['Owner mobile', 'Gets the Monday report and low ratings.'],
     'review_link' => ['Google review link', 'Shown after a patient gives feedback.'], 'book_days_ahead' => ['Days open for online booking', ''],
     'emergency_words' => ['Emergency words', 'Separate with commas. A booking whose reason contains one of these is stopped, and the patient is told to call 108. Agree this list with your doctors.'],
