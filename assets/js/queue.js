@@ -35,7 +35,8 @@ function render() {
     ['Today', list.length], ['Still to come', count('Booked', 'Confirmed')], ['Waiting', count('Arrived')],
     ['In consult', count('In consult')], ['Done', count('Done')], ['No-show', count('No-show')],
   ].map(([k, v]) => el('div', { class: 'tile' }, el('span', {}, k), el('b', {}, String(v)))),
-  el('a', { class: 'tile text-decoration-none', href: 'followups.php' }, el('span', {}, 'Follow-ups due'), el('b', {}, String(data.followups))));
+  el('a', { class: 'tile text-decoration-none', href: 'followups.php' }, el('span', {}, 'Follow-ups due'), el('b', {}, String(data.followups))),
+  el('a', { class: 'tile text-decoration-none' + (data.messages ? ' todo' : ''), href: 'messages.php' }, el('span', {}, 'Messages to send'), el('b', {}, String(data.messages))));
 
   $('#alerts').replaceChildren(...data.alerts.map(a => el('div', { class: 'alert alert-danger d-flex flex-wrap gap-2 align-items-center', role: 'alert' },
     el('strong', {}, 'Emergency word in an online booking.'), `${a.name || 'No name'}, ${a.at}. Call now:`, el('a', { href: `tel:${a.phone}` }, a.phone),
@@ -92,5 +93,6 @@ async function post(action, body) {
 $('#dept').addEventListener('change', () => data && render());
 $('#show-over').addEventListener('change', () => data && render());
 refresh();
-setInterval(() => { if (!document.hidden && !dlg.open) refresh(); }, 30000);
+// Keeps running in a background tab: this request is also what prepares the reminders.
+setInterval(() => { if (!dlg.open) refresh(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });

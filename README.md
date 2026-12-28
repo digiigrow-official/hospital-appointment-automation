@@ -15,10 +15,12 @@ To change the database login or web address, copy `app/config.local.example.php`
 
 ## Reminders
 
-`cron/run.php` prepares reminders, feedback requests, follow-ups, each doctor's daily count and the Monday report.
-Run it every 10 minutes with Windows Task Scheduler:
+Patients get a reminder 24 hours and 30 minutes before the appointment, and a feedback request as soon as the visit is marked Done.
 
-    schtasks /Create /TN "H-automation" /SC MINUTE /MO 10 /TR "C:\xampp\php\php.exe C:\xampp\htdocs\H-automation\cron\run.php"
+While a staff member has the Queue page open, it prepares reminders, follow-ups, each doctor's daily count and the Monday report.
+To prepare them even when no one is logged in (needed once the WhatsApp API sends them), run `cron/run.php` every 5 minutes:
+
+    schtasks /Create /TN "H-automation" /SC MINUTE /MO 5 /TR "C:\xampp\php\php.exe C:\xampp\htdocs\H-automation\cron\run.php"
 
 It is safe to run more often; nothing is queued twice. Messages wait on the Messages page, where reception opens each one in WhatsApp and sends it.
 

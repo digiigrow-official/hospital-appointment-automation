@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/../app/bootstrap.php';
+require __DIR__ . '/../app/jobs.php';
 
 if (!user()) json_out(['error' => 'Please log in again.'], 401);
 
@@ -8,6 +9,11 @@ json_endpoint(function () {
     $today = date('Y-m-d');
 
     if ($action === 'today') {
+        try {
+            run_jobs_if_due(now());
+        } catch (Throwable $e) {
+            error_log((string) $e); // the queue must keep working even if a reminder fails
+        }
         $list = rows(APPT_SQL . "WHERE a.appt_date = ? AND a.status <> 'Cancelled' ORDER BY a.appt_time, a.token_no", [$today]);
         $doctors = rows('SELECT d.id, d.name, d.followup_days, d.department_id, p.name AS department,
                 EXISTS(SELECT 1 FROM leaves l WHERE l.doctor_id = d.id AND ? BETWEEN l.date_from AND l.date_to) AS on_leave,
@@ -25,6 +31,7 @@ json_endpoint(function () {
             ], $list),
             'doctors' => $doctors,
             'alerts' => array_map(fn($m) => json_decode($m['params'], true) + ['id' => $m['id'], 'at' => fmt_time($m['created_at'])], $alerts),
+            'messages' => (int) val("SELECT COUNT(*) FROM messages WHERE status = 'pending' AND template <> 'emergency_alert'"),
             'followups' => count(followups_due($today)),
         ];
     }

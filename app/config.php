@@ -14,7 +14,7 @@ $config = [
 if (is_file(__DIR__ . '/config.local.php')) {
     $config = array_merge($config, require __DIR__ . '/config.local.php');
 }
-if (PHP_SAPI === 'cli' && getenv('HA_DB_NAME')) {
+if (in_array(PHP_SAPI, ['cli', 'cli-server'], true) && getenv('HA_DB_NAME')) {
     $config['db_name'] = getenv('HA_DB_NAME'); // used by the test suite
 }
 return $config;

@@ -84,3 +84,4 @@
 a:not(.btn, .nav-link, .site-head a, .navbar-brand) { color: var(--brand-dark); }
 .nav-tabs .nav-link:not(.active), .nav-pills .nav-link:not(.active) { color: var(--brand-dark); }
 .tile b { white-space: nowrap; font-size: 1.45rem; }
+.tile.todo { background: #fdeec9; border-color: #e8cd84; }

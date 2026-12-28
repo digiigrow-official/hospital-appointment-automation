@@ -61,8 +61,9 @@ ok(run_jobs($at('2030-01-07 12:05'))['reminder_24h'] === 1, 'booked under 24h ah
 $b = book($person('Sana', '9876543215', ['date' => '2030-01-09', 'time' => '12:00']), 'Online', $mon);
 ok(run_jobs($at('2030-01-08 11:50'))['reminder_24h'] === 1, '24h reminder sent');
 ok(run_jobs($at('2030-01-08 12:05'))['reminder_24h'] === 0, 'not sent twice');
-ok(run_jobs($at('2030-01-09 09:50'))['reminder_2h'] === 1, '2h reminder sent');
-ok(run_jobs($at('2030-01-09 10:05'))['reminder_2h'] === 0, 'not sent twice');
+ok(run_jobs($at('2030-01-09 11:20'))['reminder_30m'] === 0, '30 min reminder not early');
+ok(run_jobs($at('2030-01-09 11:27'))['reminder_30m'] === 1, '30 min reminder sent');
+ok(run_jobs($at('2030-01-09 11:32'))['reminder_30m'] === 0, 'not sent twice');
 
 echo "Reception\n";
 $day = $at('2030-01-09 11:50');
@@ -74,11 +75,15 @@ ok(!in_array('11:50', free_slots($d, '2030-01-09', $day, 0), true), 'walk-in blo
 set_status((int) $b['id'], 'In consult', [], $at('2030-01-09 12:04'));
 throws(fn() => set_status((int) $w['id'], 'In consult', [], $day), 'still with token', 'one patient per doctor');
 throws(fn() => set_status((int) $b['id'], 'Done', ['followup_date' => '2030-01-09'], $day), 'after today', 'follow-up must be later');
+ok($msgs('feedback') === 0, 'no feedback request before Done');
 set_status((int) $b['id'], 'Done', ['followup_date' => '2030-01-16'], $at('2030-01-09 12:15'));
 
 echo "After the visit\n";
-ok(run_jobs($at('2030-01-09 15:00'))['feedback'] === 0, 'feedback waits 3 hours');
-ok(run_jobs($at('2030-01-09 15:20'))['feedback'] === 1, 'feedback sent after 3 hours');
+ok($msgs('feedback') === 1, 'feedback request ready as soon as the visit is Done');
+run_jobs_if_due($at('2030-01-09 15:00'));
+$last = setting('jobs_last_run');
+run_jobs_if_due($at('2030-01-09 15:00:30'));
+ok($last === '2030-01-09 15:00:00' && setting('jobs_last_run') === $last, 'queue page runs jobs at most once a minute');
 ok(run_jobs($at('2030-01-13 10:05'))['followup'] === 0, 'follow-up not early');
 ok(run_jobs($at('2030-01-14 10:05'))['followup'] === 1, 'follow-up reminder 2 days before');
 ok(run_jobs($at('2030-01-18 10:05'))['followup'] === 1, 'last nudge 2 days after');

@@ -192,6 +192,7 @@ function set_status(int $id, string $new, array $o = [], ?DateTimeImmutable $now
         $cols = implode(', ', array_map(fn($c) => "$c = ?", array_keys($set)));
         q("UPDATE appointments SET $cols WHERE id = ?", [...array_values($set), $id]);
 
+        if ($new === 'Done') request_feedback($a, $now);
         if ($new === 'Cancelled') {
             expire_messages($id);
             if ("{$a['appt_date']} {$a['appt_time']}" > $ts) {

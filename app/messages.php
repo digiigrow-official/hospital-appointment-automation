@@ -8,7 +8,7 @@ declare(strict_types=1);
 const TEMPLATES = [
     'appt_confirmed'    => "✅ Appointment confirmed\n{patient} · {doctor} ({department})\n{date}, {time} · Token {token}\n{address}\nTime badalna ya cancel karna ho: {link}",
     'reminder_24h'      => "🔔 Appointment reminder: {date}, {time}, {doctor}. Token {token}. Aa rahe hain?\nConfirm / time badlein / cancel: {link}",
-    'reminder_2h'       => "🔔 Aaj {time}, {doctor}. Token {token}.\n{address}\nLate ho rahe hain to batayein: {link}",
+    'reminder_30m'      => "🔔 Aaj {time}, {doctor}. Token {token}.\n{address}\nLate ho rahe hain to batayein: {link}",
     'appt_cancelled'    => "Aapki appointment cancel ho gayi hai: {doctor}, {date}, {time}.\nDobara book karein: {book_link}",
     'doctor_leave'      => "{doctor} {date} ko uplabdh nahi hain. Naya slot ya doosre doctor chunein: {link}",
     'slot_freed'        => "{doctor} ke paas {date} ko ek slot khaali hua hai. Pehle aayein, pehle paayein: {link}",
@@ -51,6 +51,14 @@ function message_patient(string $template, array $a, ?string $dedupe = null, arr
         'link' => full_url('manage.php?k=' . $a['manage_key']),
         'book_link' => full_url('index.php'),
     ], ['patient_id' => $a['patient_id'], 'appointment_id' => $a['id'], 'dedupe' => $dedupe, 'now' => $now ?? now()]);
+}
+
+/** Ask for feedback once a visit is done, at most once per patient in 60 days. */
+function request_feedback(array $a, DateTimeImmutable $now): bool
+{
+    if (val("SELECT 1 FROM messages WHERE template = 'feedback' AND patient_id = ? AND created_at > ? LIMIT 1",
+        [$a['patient_id'], sql_time($now->modify('-60 day'))])) return false;
+    return message_patient('feedback', $a, "fb:{$a['id']}", ['link' => full_url('feedback.php?k=' . $a['manage_key'])], $now);
 }
 
 /** Drop unsent messages that a cancel or reschedule has made wrong. */

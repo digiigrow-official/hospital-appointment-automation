@@ -7,16 +7,16 @@ declare(strict_types=1);
  */
 function run_jobs(DateTimeImmutable $now): array
 {
-    $sent = ['reminder_24h' => 0, 'reminder_2h' => 0, 'feedback' => 0, 'followup' => 0, 'doctor_daily' => 0, 'weekly_report' => 0];
+    $sent = ['reminder_24h' => 0, 'reminder_30m' => 0, 'followup' => 0, 'doctor_daily' => 0, 'weekly_report' => 0];
     $today = $now->format('Y-m-d');
     $ts = $now->getTimestamp();
 
     // Unsent messages that are now out of date.
     q("UPDATE messages m JOIN appointments a ON a.id = m.appointment_id SET m.status = 'expired'
-       WHERE m.status = 'pending' AND m.template IN ('appt_confirmed','reminder_24h','reminder_2h','doctor_leave') AND TIMESTAMP(a.appt_date, a.appt_time) < ?", [sql_time($now)]);
+       WHERE m.status = 'pending' AND m.template IN ('appt_confirmed','reminder_24h','reminder_30m','doctor_leave') AND TIMESTAMP(a.appt_date, a.appt_time) < ?", [sql_time($now)]);
     q("UPDATE messages SET status = 'expired' WHERE status = 'pending' AND created_at < ?", [sql_time($now->modify('-3 day'))]);
 
-    // Reminders: 24 hours and 2 hours before.
+    // Reminders: 24 hours and 30 minutes before (up to 5 early, so a run every 5 minutes is on time).
     $upcoming = rows(APPT_SQL . "WHERE a.status IN ('Booked','Confirmed') AND a.appt_date BETWEEN ? AND ?", [$today, $now->modify('+2 day')->format('Y-m-d')]);
     foreach ($upcoming as $a) {
         if (on_leave((int) $a['doctor_id'], $a['appt_date'])) continue; // they were asked to pick another slot
@@ -25,14 +25,7 @@ function run_jobs(DateTimeImmutable $now): array
         $notice = ($at - strtotime($a['booked_at'])) / 60; // how early it was booked
         $slot = "{$a['id']}:{$a['appt_date']} {$a['appt_time']}";
         if ($mins <= 1455 && $mins > 1200 && $notice >= 1440) $sent['reminder_24h'] += (int) message_patient('reminder_24h', $a, "r24:$slot", [], $now);
-        if ($mins <= 135 && $mins > 60 && $notice > 135) $sent['reminder_2h'] += (int) message_patient('reminder_2h', $a, "r2:$slot", [], $now);
-    }
-
-    // Feedback: 3 hours after Done, at most once per patient in 60 days.
-    $done = rows(APPT_SQL . "WHERE a.status = 'Done' AND a.done_at BETWEEN ? AND ?", [sql_time($now->modify('-2 day')), sql_time($now->modify('-3 hour'))]);
-    foreach ($done as $a) {
-        if (val("SELECT 1 FROM messages WHERE template = 'feedback' AND patient_id = ? AND created_at > ? LIMIT 1", [$a['patient_id'], sql_time($now->modify('-60 day'))])) continue;
-        $sent['feedback'] += (int) message_patient('feedback', $a, "fb:{$a['id']}", ['link' => full_url('feedback.php?k=' . $a['manage_key'])], $now);
+        if ($mins <= 35 && $mins > 5 && $notice > 35) $sent['reminder_30m'] += (int) message_patient('reminder_30m', $a, "r30:$slot", [], $now);
     }
 
     // Follow-ups from 10 AM: two days before, and one last nudge two days after.
@@ -71,4 +64,12 @@ function run_jobs(DateTimeImmutable $now): array
         ], ['dedupe' => "wr:$today", 'now' => $now]);
     }
     return $sent;
+}
+
+/** Run the jobs from the open Queue page, at most once a minute across all screens. */
+function run_jobs_if_due(DateTimeImmutable $now): void
+{
+    q("INSERT IGNORE INTO settings (name, value) VALUES ('jobs_last_run', '')");
+    $mine = q("UPDATE settings SET value = ? WHERE name = 'jobs_last_run' AND value <= ?", [sql_time($now), sql_time($now->modify('-1 minute'))])->rowCount();
+    if ($mine) run_jobs($now);
 }
