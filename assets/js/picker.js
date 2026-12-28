@@ -3,7 +3,7 @@
  * Date and time picker, shared by online booking, rescheduling and the reception desk.
  * onPick(date, time) fires with time = null while only a full day is chosen.
  */
-function slotPicker({ dateBox, slotBox, onPick, extra = '' }) {
+function slotPicker({ dateBox, slotBox, onPick, extra = '', auto = false }) {
   let doctor = 0, turn = 0;
 
   const press = (box, btn) => {
@@ -22,11 +22,14 @@ function slotPicker({ dateBox, slotBox, onPick, extra = '' }) {
       const grid = el('div', { class: 'pick tight' });
       for (const d of dates) {
         const b = el('button', { type: 'button', 'aria-pressed': 'false', onclick: () => { press(grid, b); loadDate(d); } },
-          d.label, el('small', {}, d.free ? `${d.free} free` : 'Full'));
+          el('small', {}, d.label.split(' ')[0]), d.label.split(' ').slice(1).join(' '), el('small', {}, d.free ? `${d.free} free` : 'Full'));
         grid.append(b);
         if (d.date === wantDate) queueMicrotask(() => b.click());
       }
       dateBox.replaceChildren(grid);
+      // Open the first day that has a free slot, to save the patient a tap.
+      const first = dates.findIndex(d => d.free);
+      if (auto && !dates.some(d => d.date === wantDate) && first >= 0) grid.children[first].click();
     } catch (e) { if (mine === turn) showError(dateBox, e.message); }
   }
 

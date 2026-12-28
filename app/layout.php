@@ -1,14 +1,15 @@
 <?php
 declare(strict_types=1);
 
-function page_head(string $title): void
+function page_head(string $title, string $css = ''): void
 {
     $v = filemtime(__DIR__ . '/../assets/css/style.css');
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         '<title>', e($title), ' · ', e(setting('clinic_name', 'Clinic')), '</title>',
         '<link rel="stylesheet" href="', path('assets/vendor/bootstrap.min.css'), '">',
-        '<link rel="stylesheet" href="', path('assets/css/style.css'), '?v=', $v, '"></head>';
+        '<link rel="stylesheet" href="', path('assets/css/style.css'), '?v=', $v, '">',
+        $css ? '<link rel="stylesheet" href="' . path("assets/css/$css") . '?v=' . filemtime(__DIR__ . "/../assets/css/$css") . '">' : '', '</head>';
 }
 
 function show_flash(): void
@@ -29,20 +30,34 @@ function page_scripts(array $scripts, array $data = []): void
     }
 }
 
-function public_header(string $title): void
+/** Address text with any web link shown as "Directions". */
+function address_html(string $address): string
 {
-    page_head($title);
+    return preg_replace_callback('#\s*https?://\S+#', fn($u) => ' <a class="text-nowrap" href="' . trim($u[0]) . '" rel="noopener">Directions</a>', e($address));
+}
+
+/** $hero is an optional [heading, sentence] band under the header; it also makes the page wide. */
+function public_header(string $title, array $hero = []): void
+{
+    page_head($title, 'public.css');
     $phone = setting('reception_phone');
-    echo '<body class="public"><header class="site-head"><div class="container narrow d-flex justify-content-between align-items-center">',
-        '<a class="brand" href="', path(), '">', e(setting('clinic_name', 'Clinic')), '</a>',
-        $phone ? '<a class="head-call" href="tel:' . e($phone) . '">Call ' . e($phone) . '</a>' : '',
-        '</div></header><main class="container narrow py-4">';
+    $size = $hero ? 'wide' : 'narrow';
+    echo '<body class="public', $hero ? ' has-hero' : '', '"><header class="site-head"><div class="container ', $size, ' d-flex justify-content-between align-items-center gap-3">',
+        '<a class="brand" href="', path(), '"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#fff"/><path d="M14 8h6v6h6v6h-6v6h-6v-6H8v-6h6z" fill="#2f7d4f"/></svg><span>', e(setting('clinic_name', 'Clinic')), '</span></a>',
+        $phone ? '<a class="head-call" href="tel:' . e($phone) . '" aria-label="Call reception">Call us</a>' : '',
+        '</div></header>';
+    if ($hero) echo '<div class="hero"><div class="container wide"><h1>', e($hero[0]), '</h1><p>', e($hero[1]), '</p></div></div>';
+    echo '<main class="container ', $size, ' py-4">';
     show_flash();
 }
 
 function public_footer(array $scripts = [], array $data = []): void
 {
-    echo '</main><footer class="container narrow pb-5 text-secondary small">In an emergency, do not wait for an appointment. Go to the nearest hospital or call <a href="tel:108">108</a>.</footer>';
+    $phone = setting('reception_phone');
+    $address = setting('address_map');
+    echo '</main><footer class="site-foot"><div class="container wide"><p><strong>', e(setting('clinic_name', 'Clinic')), '</strong>',
+        $address ? '<br>' . address_html($address) : '', $phone ? '<br>Reception: <a href="tel:' . e($phone) . '">' . e($phone) . '</a>' : '',
+        '</p><p><strong>In an emergency</strong><br>Do not wait for an appointment. Go to the nearest hospital or call <a href="tel:108">108</a>.</p></div></footer>';
     page_scripts($scripts, $data);
     echo '</body></html>';
 }

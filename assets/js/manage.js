@@ -4,7 +4,7 @@ if (box) {
   let doctorId = HA.doctor, date = '', time = null;
   const save = $('#save-time'), err = $('#resched-error');
   const picker = slotPicker({
-    dateBox: $('#dates'), slotBox: $('#slots'), extra: `&k=${HA.key}`,
+    dateBox: $('#dates'), slotBox: $('#slots'), extra: `&k=${HA.key}`, auto: true,
     onPick(d, t) { date = d; time = t; save.disabled = !t; },
   });
   const load = () => { save.disabled = true; picker.loadDoctor(doctorId); };

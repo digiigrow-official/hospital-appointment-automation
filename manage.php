@@ -34,31 +34,32 @@ $peers = rows('SELECT id, name FROM doctors WHERE department_id = ? AND active =
 public_header('Your appointment');
 ?>
 <?php if ($away): ?><div class="alert alert-warning"><?= e($a['doctor']) ?> is not available on this day. Please choose a new time below.</div><?php endif ?>
-<div class="panel">
-  <div class="d-flex justify-content-between align-items-start mb-3">
-    <div><h1 class="h4 mb-1"><?= e($a['patient']) ?></h1><?= badge($a['status']) ?></div>
-    <div class="text-end"><div class="small text-secondary mb-1">Token</div><div class="token"><?= e($a['token']) ?></div></div>
+<div class="ticket pass <?= in_array($a['status'], ['Cancelled', 'No-show'], true) ? 'off' : '' ?>">
+  <div class="ticket-top d-flex justify-content-between align-items-start">
+    <div><div class="text-secondary">Your token</div><div class="big"><?= e($a['token']) ?></div></div>
+    <?= badge($a['status']) ?>
   </div>
-  <p class="mb-1"><strong><?= e(fmt_date($a['appt_date'])) ?>, <?= e(fmt_time($a['appt_time'])) ?></strong></p>
-  <p class="mb-1"><?= e($a['doctor']) ?>, <?= e($a['department']) ?></p>
-  <?php if ($m = setting('address_map')): ?>
-    <p class="mb-0"><?= preg_replace_callback('#https?://\S+#', fn($u) => '<br><a href="' . $u[0] . '" rel="noopener">Directions to the clinic</a>', e($m)) ?></p>
-  <?php endif ?>
-  <?php if ($ahead !== null): ?><p class="mt-3 mb-0"><strong><?= $ahead === 0 ? 'You are next.' : "$ahead ahead of you." ?></strong> Refresh this page for the latest position.</p><?php endif ?>
-
+  <div class="ticket-tear"></div>
+  <dl>
+    <?php if ($ahead !== null): ?><div class="full"><dd><?= $ahead === 0 ? 'You are next.' : "$ahead ahead of you." ?></dd><dt>Refresh this page for the latest position.</dt></div><?php endif ?>
+    <div><dt>Day</dt><dd><?= e(fmt_date($a['appt_date'])) ?></dd></div>
+    <div><dt>Time</dt><dd><?= e(fmt_time($a['appt_time'])) ?></dd></div>
+    <div class="full"><dt>Doctor</dt><dd><?= e($a['doctor']) ?>, <?= e($a['department']) ?></dd></div>
+    <div class="full"><dt>Patient</dt><dd><?= e($a['patient']) ?></dd></div>
+  </dl>
+  <div class="actions">
   <?php if ($open): ?>
-  <div class="d-flex flex-wrap gap-2 mt-4">
-    <?php if ($a['status'] === 'Booked' && !$away): ?><form method="post"><?= csrf_field() ?><button class="btn btn-primary" name="do" value="confirm">Yes, I am coming</button></form><?php endif ?>
-    <?php if ($a['appt_date'] === $today && !$a['is_late'] && !$away): ?><form method="post"><?= csrf_field() ?><button class="btn btn-outline-primary" name="do" value="late">I will be late</button></form><?php endif ?>
+    <?php if ($a['status'] === 'Booked' && !$away): ?><form method="post" class="full"><?= csrf_field() ?><button class="btn btn-primary btn-lg" name="do" value="confirm">Yes, I am coming</button></form><?php endif ?>
+    <?php if ($a['appt_date'] === $today && !$a['is_late'] && !$away): ?><form method="post" class="full"><?= csrf_field() ?><button class="btn btn-outline-primary" name="do" value="late">I will be late</button></form><?php endif ?>
     <button class="btn btn-outline-primary" id="show-reschedule">Change time</button>
-    <form method="post" data-confirm="Cancel this appointment?"><?= csrf_field() ?><button class="btn btn-outline-danger" name="do" value="cancel">Cancel appointment</button></form>
+    <form method="post" data-confirm="Cancel this appointment?"><?= csrf_field() ?><button class="btn btn-outline-danger" name="do" value="cancel">Cancel</button></form>
+    <p class="full small text-secondary mb-0">Save this page's link. You need it to change or cancel your appointment.</p>
+  <?php else: ?><a class="btn btn-primary btn-lg full" href="<?= path('index.php') ?>">Book another appointment</a><?php endif ?>
   </div>
-  <p class="small text-secondary mt-3 mb-0">Save this page's link. You need it to change or cancel your appointment.</p>
-  <?php else: ?><a class="btn btn-primary mt-4" href="<?= path('index.php') ?>">Book another appointment</a><?php endif ?>
 </div>
 
 <?php if ($open): ?>
-<section class="panel" id="reschedule" hidden>
+<section class="panel mt-3" id="reschedule" hidden>
   <h2>Choose a new time</h2>
   <?php if (count($peers) > 1): ?>
     <label class="form-label" for="other-doctor">Doctor</label>

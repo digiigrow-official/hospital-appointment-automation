@@ -34,6 +34,7 @@ json_endpoint(function () {
             return ['emergency' => true];
         }
         $a = book($in, 'Online', $now);
+        flash('Your appointment is booked.');
         if ($guard === 'medical') flash('Medicine and treatment questions can only be answered by the doctor. Please ask at your appointment.', 'info');
         return ['url' => path('manage.php?k=' . $a['manage_key'])];
     }
