@@ -1,0 +1,5 @@
+Options -Indexes
+RedirectMatch 404 /\.git
+<FilesMatch "\.(md|sql|log)$">
+    Require all denied
+</FilesMatch>
