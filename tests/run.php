@@ -1,15 +1,16 @@
 <?php
-// Usage: php tests/run.php   Uses its own database (h_automation_test), rebuilt each run.
+// Usage: php tests/run.php   Uses its own database (hospital_automation_test), rebuilt each run.
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit;
-putenv('HA_DB_NAME=h_automation_test');
+putenv('HA_DB_NAME=hospital_automation_test');
 $c = require __DIR__ . '/../app/config.php';
-(new PDO("mysql:host={$c['db_host']}", $c['db_user'], $c['db_pass']))->exec('DROP DATABASE IF EXISTS h_automation_test');
+(new PDO("mysql:host={$c['db_host']}", $c['db_user'], $c['db_pass']))->exec('DROP DATABASE IF EXISTS hospital_automation_test');
 exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/../database/install.php'), $o, $code);
 if ($code) exit("Install failed\n");
 require __DIR__ . '/../app/bootstrap.php';
 require __DIR__ . '/../app/jobs.php';
-if (val('SELECT DATABASE()') !== 'h_automation_test') exit("Refusing to run on a real database\n");
+require __DIR__ . '/../app/dashboard.php';
+if (val('SELECT DATABASE()') !== 'hospital_automation_test') exit("Refusing to run on a real database\n");
 
 $fails = 0;
 function ok(bool $c, string $name): void { global $fails; echo $c ? '  ok    ' : '  FAIL  ', $name, "\n"; if (!$c) $fails++; }
@@ -65,6 +66,16 @@ ok(run_jobs($at('2030-01-09 11:20'))['reminder_30m'] === 0, '30 min reminder not
 ok(run_jobs($at('2030-01-09 11:27'))['reminder_30m'] === 1, '30 min reminder sent');
 ok(run_jobs($at('2030-01-09 11:32'))['reminder_30m'] === 0, 'not sent twice');
 
+echo "Your appointments\n";
+$x = book($person('Farah', '9876543230', ['date' => '2030-01-08', 'time' => '13:00']), 'Online', $mon);
+$_COOKIE[MINE_COOKIE] = "$b[manage_key].bad.$x[manage_key].$x[manage_key]";
+ok(array_column(my_appointments($mon), 'id') === [$x['id'], $b['id']], 'soonest first, unknown keys ignored');
+ok(array_column(my_appointments($at('2030-01-09 09:00')), 'id') === [$b['id']], 'past days drop off');
+q('DELETE FROM messages WHERE appointment_id = ?', [$x['id']]);
+q('DELETE FROM appointments WHERE id = ?', [$x['id']]);
+$_COOKIE[MINE_COOKIE] = ['x'];
+ok(my_appointments($mon) === [], 'a tampered cookie is ignored');
+
 echo "Reception\n";
 $day = $at('2030-01-09 11:50');
 throws(fn() => set_status((int) $b['id'], 'No-show', [], $day), '30 minutes', 'no-show too early refused');
@@ -94,6 +105,14 @@ ok($msgs('weekly_report') === 2, 'one report for each of the two Mondays');
 $s = report_stats('2030-01-07', '2030-01-13');
 ok($s['total'] === 5 && $s['cancelled'] === 1 && $s['avg_wait'] === 14 && $s['reschedules'] === 1, 'report numbers');
 
+echo "Dashboard\n";
+$dash = dashboard_stats(7, $at('2030-01-13 12:00'));
+ok($dash['trend']['labels'] === ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] && $dash['trend']['completed'] === [0, 0, 1, 0, 0, 0, 0], 'a point for every day');
+ok(array_sum($dash['trend']['scheduled']) === 5 && $dash['fees_period'] === 500 && $dash['completed'] === 1, 'dashboard agrees with the report');
+$dash = dashboard_stats(84, $at('2030-01-13 12:00'));
+ok(count($dash['trend']['labels']) === 12 && $dash['trend']['scheduled'][11] === 5, 'long periods are grouped by week');
+ok(day_capacity('2030-01-07') === 52 && day_capacity('2030-01-13') === 0, 'slots a day can take');
+
 echo "Leave\n";
 $n = add_leave(1, '2030-01-19', '2030-01-20', '', $at('2030-01-18 11:00'));
 ok($n === 1 && $msgs('doctor_leave') === 1 && free_slots($d, '2030-01-19', $at('2030-01-18 11:00')) === [], 'booked patients told, slots closed');
@@ -108,7 +127,7 @@ ok(guard_text('kaunsi dawai loon?') === 'medical' && guard_text('bukhar') === nu
 echo "Double booking race\n";
 $procs = [];
 for ($i = 0; $i < 8; $i++) {
-    $code = 'putenv("HA_DB_NAME=h_automation_test"); require ' . var_export(str_replace('\\', '/', dirname(__DIR__)) . '/app/bootstrap.php', true) . ';'
+    $code = 'putenv("HA_DB_NAME=hospital_automation_test"); require ' . var_export(str_replace('\\', '/', dirname(__DIR__)) . '/app/bootstrap.php', true) . ';'
         . "try { book(['name'=>'Racer $i','phone'=>'980000000$i','consent'=>'1','doctor_id'=>1,'date'=>'2030-01-22','time'=>'11:00'],'Online',new DateTimeImmutable('2030-01-18 11:00')); echo 'won'; } catch (UserError) { echo 'lost'; }";
     $procs[] = [proc_open([PHP_BINARY, '-r', $code], [1 => ['pipe', 'w']], $pipes), $pipes[1]];
 }

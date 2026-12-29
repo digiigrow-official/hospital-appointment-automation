@@ -26,6 +26,40 @@ function appointment_by_key(string $key): ?array
     return preg_match('/^[0-9a-f]{32}$/', $key) ? row(APPT_SQL . 'WHERE a.manage_key = ?', [$key]) : null;
 }
 
+/** Patients still to be seen before this one, or null if they have not arrived today. */
+function patients_ahead(array $a, DateTimeImmutable $now): ?int
+{
+    $today = $now->format('Y-m-d');
+    if ($a['status'] !== 'Arrived' || $a['appt_date'] !== $today) return null;
+    return (int) val("SELECT COUNT(*) FROM appointments WHERE doctor_id = ? AND appt_date = ? AND (status = 'In consult' OR (status = 'Arrived' AND (appt_time, token_no) < (?, ?)))",
+        [$a['doctor_id'], $today, $a['appt_time'], $a['token_no']]);
+}
+
+// ---------- appointments booked on this phone or computer ----------
+const MINE_COOKIE = 'hauto_mine';
+
+/** Keep the keys of the last few bookings in this browser. No key clears the list. */
+function remember_appointment(string $key = ''): void
+{
+    $old = is_string($_COOKIE[MINE_COOKIE] ?? null) ? explode('.', $_COOKIE[MINE_COOKIE]) : [];
+    $keys = $key === '' ? [] : array_slice(array_unique([$key, ...$old]), 0, 6);
+    setcookie(MINE_COOKIE, implode('.', $keys), [
+        'expires' => $keys ? time() + 30 * 86400 : 1, 'path' => base_path() . '/', 'httponly' => true, 'samesite' => 'Lax',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    ]);
+}
+
+/** Upcoming appointments booked in this browser, soonest first. */
+function my_appointments(DateTimeImmutable $now): array
+{
+    $raw = $_COOKIE[MINE_COOKIE] ?? '';
+    $keys = is_string($raw) ? array_slice(array_unique(explode('.', $raw)), 0, 6) : [];
+    $mine = array_filter(array_map('appointment_by_key', $keys), fn($a) => $a && $a['appt_date'] >= $now->format('Y-m-d')
+        && in_array($a['status'], ['Booked', 'Confirmed', 'Arrived', 'In consult'], true));
+    usort($mine, fn($a, $b) => [$a['appt_date'], $a['appt_time']] <=> [$b['appt_date'], $b['appt_time']]);
+    return $mine;
+}
+
 /** Take the doctor's row lock. Everything that hands out slots or tokens does this first, so nobody double-books. */
 function lock_doctor(int $id): array
 {

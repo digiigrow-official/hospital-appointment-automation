@@ -81,8 +81,8 @@ $field('token_prefix', 'Token letter', 'required maxlength="3" placeholder="A"')
 <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="active" name="active" value="1" <?= $d['active'] ? 'checked' : '' ?>><label class="form-check-label" for="active">Open for booking</label></div></div>
 </div></div>
 <div class="panel"><h2>OPD hours</h2><p class="text-secondary small">Leave a day blank if the doctor does not sit. Existing bookings are not moved when you change hours.</p>
-<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Day</th><th>First session</th><th>Second session</th></tr></thead><tbody>
-<?php foreach ($days as $w => $dn): ?><tr><td><?= $dn ?></td><?php for ($i = 0; $i < 2; $i++): [$s, $t] = $sched[$w][$i] ?? ['', '']; ?><td><div class="d-flex gap-1 align-items-center">
+<div class="table-stack"><table class="table align-middle"><thead><tr><th>Day</th><th>First session</th><th>Second session</th></tr></thead><tbody>
+<?php foreach ($days as $w => $dn): ?><tr><td class="main"><?= $dn ?></td><?php for ($i = 0; $i < 2; $i++): [$s, $t] = $sched[$w][$i] ?? ['', '']; ?><td class="full"><div class="d-flex gap-1 align-items-center">
 <input type="time" class="form-control" name="start[<?= $w ?>][<?= $i ?>]" value="<?= e($s) ?>" aria-label="<?= "$dn session " . ($i + 1) ?> start"> to
 <input type="time" class="form-control" name="end[<?= $w ?>][<?= $i ?>]" value="<?= e($t) ?>" aria-label="<?= "$dn session " . ($i + 1) ?> end"></div></td><?php endfor ?></tr><?php endforeach ?>
 </tbody></table></div></div>

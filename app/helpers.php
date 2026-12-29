@@ -65,6 +65,8 @@ function full_url(string $p = ''): string { return rtrim($GLOBALS['config']['bas
 function now(): DateTimeImmutable { return new DateTimeImmutable('now'); }
 function fmt_date(string $d): string { return date('D j M', strtotime($d)); }
 function fmt_time(string $t): string { return date('g:i A', strtotime($t)); }
+/** Rupees with Indian grouping, such as ₹2,26,800. */
+function inr(int $n): string { return '₹' . preg_replace('/(?<=\d)(?=(\d\d)+\d$)/', ',', (string) $n); }
 function sql_time(DateTimeInterface $d): string { return $d->format('Y-m-d H:i:s'); }
 
 function valid_date(mixed $d): bool
@@ -153,6 +155,9 @@ function user(): ?array
     }
     return $u;
 }
+
+/** Admins start on the dashboard, reception on the queue. */
+function home_page(array $u): string { return $u['role'] === 'admin' ? 'admin/dashboard.php' : 'admin/index.php'; }
 
 function require_login(string $role = ''): array
 {

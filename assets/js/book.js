@@ -22,6 +22,12 @@ const picker = slotPicker({
 });
 
 function summary() {
+  const now = !doctor ? 0 : time || full ? 2 : 1;
+  document.querySelectorAll('#steps li').forEach((li, i) => {
+    li.classList.toggle('done', i < now);
+    i === now ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current');
+  });
+  $('#summary').hidden = false;
   const set = (id, text, blank) => { const n = $(id); n.textContent = text || blank; n.classList.toggle('blank', !text); };
   const day = date && new Date(date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
   const clock = time && new Date(`2000-01-01T${time}:00`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -35,7 +41,7 @@ function summary() {
 function chooseDoctor(btn, wantDate) {
   document.querySelectorAll('#doctors button').forEach(b => b.setAttribute('aria-pressed', b === btn));
   doctor = btn;
-  date = ''; time = null;
+  date = ''; time = null; full = false;
   $('#step-date').hidden = false;
   $('#step-slot').hidden = $('#step-details').hidden = true;
   summary();
@@ -50,7 +56,6 @@ document.querySelectorAll('#departments button').forEach(chip => chip.addEventLi
 document.querySelectorAll('#doctors button').forEach(b => b.addEventListener('click', () => chooseDoctor(b)));
 
 function finish(id) {
-  document.body.classList.add('finished');
   $('#booking').hidden = true;
   $(id).hidden = false;
   $(id).focus();

@@ -38,9 +38,9 @@ $list = rows("SELECT p.*, (SELECT COUNT(*) FROM appointments a WHERE a.patient_i
     FROM patients p WHERE p.name LIKE ? OR p.phone LIKE ? ORDER BY p.id DESC LIMIT 100", [$like, $like]);
 admin_header('Patients');
 ?>
-<form class="d-flex gap-2 mb-3" style="max-width:420px"><input class="form-control" name="q" value="<?= e($s) ?>" placeholder="Name or mobile number" aria-label="Search patients"><button class="btn btn-primary">Search</button></form>
+<?php if ($s !== ''): ?><p>Results for “<?= e($s) ?>”. <a href="patients.php">Show all patients</a></p><?php endif ?>
 <div class="table-panel"><?php if (!$list): ?><div class="empty"><?= $s !== '' ? 'No patient matches that search.' : 'Patients appear here after their first booking.' ?></div><?php else: ?>
 <table class="table"><thead><tr><th>Name</th><th>Phone</th><th>Age</th><th>Visits</th><th>Last visit</th></tr></thead><tbody>
-<?php foreach ($list as $p): ?><tr><td><a href="patients.php?id=<?= $p['id'] ?>"><?= e($p['name']) ?></a></td><td><?= e($p['phone']) ?></td><td><?= e($p['age']) ?></td><td><?= $p['visits'] ?></td><td><?= $p['last_visit'] ? e(date('j M Y', strtotime($p['last_visit']))) : '' ?></td></tr><?php endforeach ?>
+<?php foreach ($list as $p): ?><tr><td class="main"><a href="patients.php?id=<?= $p['id'] ?>"><?= e($p['name']) ?></a></td><td><?= e($p['phone']) ?></td><td><?= e($p['age']) ?></td><td><?= $p['visits'] ?></td><td><?= $p['last_visit'] ? e(date('j M Y', strtotime($p['last_visit']))) : '' ?></td></tr><?php endforeach ?>
 </tbody></table><?php endif ?></div>
 <?php admin_footer();

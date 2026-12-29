@@ -26,13 +26,12 @@ handle_post('manage.php?k=' . $key, function () use ($a) {
 $today = date('Y-m-d');
 $open = in_array($a['status'], ['Booked', 'Confirmed'], true) && $a['appt_date'] >= $today;
 $away = $open && on_leave((int) $a['doctor_id'], $a['appt_date']);
-$ahead = $a['status'] === 'Arrived' && $a['appt_date'] === $today
-    ? (int) val("SELECT COUNT(*) FROM appointments WHERE doctor_id = ? AND appt_date = ? AND (status = 'In consult' OR (status = 'Arrived' AND (appt_time, token_no) < (?, ?)))",
-        [$a['doctor_id'], $today, $a['appt_time'], $a['token_no']]) : null;
+$ahead = patients_ahead($a, now());
 $peers = rows('SELECT id, name FROM doctors WHERE department_id = ? AND active = 1 ORDER BY name', [$a['department_id']]);
 
 public_header('Your appointment');
 ?>
+<a class="back" href="<?= path() ?>"><?= icon('back') ?>Home</a>
 <?php if ($away): ?><div class="alert alert-warning"><?= e($a['doctor']) ?> is not available on this day. Please choose a new time below.</div><?php endif ?>
 <div class="ticket pass <?= in_array($a['status'], ['Cancelled', 'No-show'], true) ? 'off' : '' ?>">
   <div class="ticket-top d-flex justify-content-between align-items-start">

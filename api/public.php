@@ -34,9 +34,10 @@ json_endpoint(function () {
             return ['emergency' => true];
         }
         $a = book($in, 'Online', $now);
-        flash('Your appointment is booked.');
+        remember_appointment($a['manage_key']);
+        flash("Your appointment is booked. Your token is {$a['token']}.");
         if ($guard === 'medical') flash('Medicine and treatment questions can only be answered by the doctor. Please ask at your appointment.', 'info');
-        return ['url' => path('manage.php?k=' . $a['manage_key'])];
+        return ['url' => path()]; // the home page lists it under Your appointments
     }
     if ($action === 'waitlist') {
         join_waitlist($in, $now);

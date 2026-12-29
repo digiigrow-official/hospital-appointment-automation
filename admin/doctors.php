@@ -18,7 +18,7 @@ $deps = rows('SELECT * FROM departments ORDER BY name');
 admin_header('Doctors', '<a class="btn btn-primary" href="doctor.php">Add doctor</a>');
 ?>
 <div class="table-panel mb-4"><?php if (!$doctors): ?><div class="empty">Add your first doctor to open booking.</div><?php else: ?><table class="table"><thead><tr><th>Doctor</th><th>Department</th><th>OPD days</th><th>Slot</th><th>Fee</th><th>Token</th><th></th></tr></thead><tbody>
-<?php foreach ($doctors as $d): ?><tr><td><?= e($d['name']) ?> <?= $d['active'] ? '' : '<span class="status">Inactive</span>' ?></td><td><?= e($d['department']) ?></td><td><?= $d['days'] ?: '<span class="text-danger">None set</span>' ?></td><td><?= $d['slot_min'] ?> min</td><td>₹<?= number_format((int) $d['fee']) ?></td><td><?= e($d['token_prefix']) ?></td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="doctor.php?id=<?= $d['id'] ?>">Edit</a></td></tr><?php endforeach ?>
+<?php foreach ($doctors as $d): ?><tr><td class="main"><?= e($d['name']) ?> <?= $d['active'] ? '' : '<span class="status">Inactive</span>' ?></td><td><?= e($d['department']) ?></td><td><?= $d['days'] ?: '<span class="text-danger">None set</span>' ?></td><td><?= $d['slot_min'] ?> min</td><td>₹<?= number_format((int) $d['fee']) ?></td><td><?= e($d['token_prefix']) ?></td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="doctor.php?id=<?= $d['id'] ?>">Edit</a></td></tr><?php endforeach ?>
 </tbody></table><?php endif ?></div>
 <div class="panel" style="max-width:620px"><h2>Departments</h2>
 <?php foreach ($deps as $d): ?><form method="post" class="d-flex gap-2 align-items-center mb-2"><?= csrf_field() ?><input type="hidden" name="id" value="<?= $d['id'] ?>">

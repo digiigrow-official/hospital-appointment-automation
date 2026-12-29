@@ -19,7 +19,7 @@ $bars = function (string $title, array $data, int $total) {
 $comments = rows("SELECT f.*, d.name doctor, a.appt_date FROM feedback f JOIN appointments a ON a.id = f.appointment_id JOIN doctors d ON d.id = a.doctor_id WHERE a.appt_date >= ? AND f.comment <> '' ORDER BY f.created_at DESC LIMIT 20", [$from]);
 admin_header('Reports');
 ?>
-<ul class="nav nav-pills mb-3"><?php foreach ([7, 30, 90] as $n): ?><li class="nav-item"><a class="nav-link <?= $n === $days ? 'active' : '' ?>" <?= $n === $days ? 'aria-current="page" style="background:var(--brand)"' : '' ?> href="?days=<?= $n ?>">Last <?= $n ?> days</a></li><?php endforeach ?></ul>
+<ul class="nav nav-pills mb-3"><?php foreach ([7, 30, 90] as $n): ?><li class="nav-item"><a class="nav-link <?= $n === $days ? 'active' : '' ?>" <?= $n === $days ? 'aria-current="page"' : '' ?> href="?days=<?= $n ?>">Last <?= $n ?> days</a></li><?php endforeach ?></ul>
 <div class="tiles mb-3"><?php foreach ([
     'Appointments' => $s['total'], 'Booked online' => $pct($s['by_source']['Online'] ?? 0, $s['total']), 'No-shows' => $s['noshow_rate'] . '%',
     'Average wait' => $s['avg_wait'] === null ? '–' : $s['avg_wait'] . ' min', 'Follow-ups kept' => $pct($s['followups_kept'], $s['followups_due']),

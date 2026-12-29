@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/../app/bootstrap.php';
 require __DIR__ . '/../app/layout.php';
-if (user()) redirect('admin/index.php');
+if (user()) redirect(home_page(user()));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         session_regenerate_id(true);
         $_SESSION['uid'] = $u['id'];
         unset($_SESSION['csrf']);
-        redirect('admin/index.php');
+        redirect(home_page($u));
     } catch (UserError $e) {
         flash($e->getMessage(), 'danger');
         redirect('admin/login.php');

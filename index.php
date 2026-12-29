@@ -38,13 +38,27 @@ function initials(string $name): string
     return mb_strtoupper(mb_substr($w[0], 0, 1) . (count($w) > 1 ? mb_substr(end($w), 0, 1) : ''));
 }
 
+handle_post('', function () { // the only form that posts here
+    remember_appointment();
+    return 'The list is cleared on this device. Your appointments are still booked.';
+});
+$mine = my_appointments(now());
+
 // A follow-up link carries the old visit's key, so its details can be filled in.
 $from = input('f') ? appointment_by_key(input('f')) : null;
 $date = valid_date(input('date')) ? input('date') : '';
 
-public_header('Book an appointment', ['Book your doctor in a minute', 'Choose a doctor and a time that suits you. You get your token number straight away.']);
+public_header('Book an appointment', true);
 ?>
 <div id="booking" class="book-grid">
+  <header class="intro">
+    <div><h1>Book your doctor in a minute</h1>
+    <p>Choose a doctor and a time that suits you. You get your token number straight away.</p></div>
+    <ol class="steps" id="steps">
+      <?php foreach (['Doctor', 'Day and time', 'Your details'] as $i => $s): ?><li<?= $i ? '' : ' aria-current="step"' ?>><span class="n" aria-hidden="true"><b><?= $i + 1 ?></b><?= icon('check') ?></span><?= $s ?></li><?php endforeach ?>
+    </ol>
+  </header>
+
   <div>
     <section class="panel">
       <h2>Choose a doctor</h2>
@@ -59,9 +73,10 @@ public_header('Book an appointment', ['Book your doctor in a minute', 'Choose a 
         <?php foreach ($doctors as $d): $next = next_free($d, now()); $fee = $d['fee'] ? '₹' . number_format((int) $d['fee']) : ''; ?>
         <button type="button" aria-pressed="false" data-id="<?= $d['id'] ?>" data-dept="<?= $d['department_id'] ?>" data-name="<?= e($d['name']) ?>" data-fee="<?= e($fee) ?>">
           <span class="avatar" aria-hidden="true"><?= e(initials($d['name'])) ?></span>
-          <span><strong><?= e($d['name']) ?></strong>
-            <span class="sub d-block"><?= e($d['department']) ?>, <span class="text-nowrap"><?= e(days_label($d['days'])) ?></span></span>
-            <span class="<?= $next ? 'next' : 'sub' ?> d-block"><?= e($next ?: 'No free slots in the next few days') ?></span></span>
+          <span class="who"><strong><?= e($d['name']) ?></strong>
+            <span class="sub d-block"><?= e($d['department']) ?></span>
+            <span class="sub d-block"><?= e(days_label($d['days'])) ?></span></span>
+          <span class="next<?= $next ? '' : ' none' ?>"><?= e($next ?: 'No free slots this week') ?></span>
           <span class="fee"><?= e($fee) ?></span>
         </button>
         <?php endforeach ?>
@@ -99,9 +114,25 @@ public_header('Book an appointment', ['Book your doctor in a minute', 'Choose a 
     </section>
   </div>
 
-  <aside aria-label="Your choices">
-    <div class="ticket" aria-live="polite">
-      <div class="ticket-top"><h2>Your appointment</h2></div>
+  <aside>
+    <?php if ($mine): ?>
+    <section class="panel mine" aria-labelledby="mine-title">
+      <h2 id="mine-title"><?= count($mine) > 1 ? 'Your appointments' : 'Your appointment' ?></h2>
+      <?php foreach ($mine as $a): $ahead = patients_ahead($a, now()); ?>
+      <article class="mine-card">
+        <div class="mine-top"><div><span>Token</span><b><?= e($a['token']) ?></b></div><?= badge($a['status']) ?></div>
+        <p class="when"><?= e(fmt_date($a['appt_date'])) ?>, <?= e(fmt_time($a['appt_time'])) ?></p>
+        <p><?= e($a['doctor']) ?>, <?= e($a['department']) ?></p>
+        <p>For <?= e($a['patient']) ?></p>
+        <?php if ($ahead !== null): ?><p class="when"><?= $ahead === 0 ? 'You are next.' : "$ahead ahead of you." ?></p><?php endif ?>
+        <a class="btn btn-light" href="<?= path('manage.php?k=' . $a['manage_key']) ?>"><?= ['Booked' => 'Confirm, change or cancel', 'Confirmed' => 'Change or cancel'][$a['status']] ?? 'View details' ?></a>
+      </article>
+      <?php endforeach ?>
+      <form method="post" class="forget"><?= csrf_field() ?><span>Shared phone or computer?</span> <button class="btn btn-link">Hide from this device</button></form>
+    </section>
+    <?php endif ?>
+    <div class="ticket summary" id="summary" aria-live="polite"<?= $mine ? ' hidden' : '' ?>>
+      <div class="ticket-top"><h2><?= $mine ? 'New appointment' : 'Your appointment' ?></h2></div>
       <div class="ticket-tear"></div>
       <dl>
         <div><dt>Doctor</dt><dd id="sum-doctor" class="blank">Not chosen yet</dd></div>
@@ -120,7 +151,8 @@ public_header('Book an appointment', ['Book your doctor in a minute', 'Choose a 
 </section>
 <section class="panel" id="waitlisted" tabindex="-1" hidden>
   <h1 class="h2">You are on the waiting list</h1>
-  <p class="mb-0">We will message you if a slot opens. The first person to book gets it.</p>
+  <p>We will message you if a slot opens. The first person to book gets it.</p>
+  <a class="btn btn-primary btn-lg" href="<?= path() ?>">Back to home</a>
 </section>
 <?php
 public_footer(['common.js', 'picker.js', 'book.js'], ['doctor' => (int) ($from['doctor_id'] ?? input('doctor')), 'date' => $date]);

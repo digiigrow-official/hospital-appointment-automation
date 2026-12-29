@@ -27,15 +27,15 @@ admin_header('Appointments');
   <div class="col-6 col-md-auto"><label class="form-label small" for="to">To</label><input class="form-control" type="date" id="to" name="to" value="<?= e($to) ?>"></div>
   <div class="col-6 col-md-auto"><label class="form-label small" for="doctor">Doctor</label><select class="form-select" id="doctor" name="doctor"><?= doctor_options(input('doctor'), 'All doctors') ?></select></div>
   <div class="col-6 col-md-auto"><label class="form-label small" for="status">Status</label><select class="form-select" id="status" name="status"><?= options(array_combine(array_keys(TRANSITIONS), array_keys(TRANSITIONS)), input('status'), 'All') ?></select></div>
-  <div class="col-auto"><button class="btn btn-primary">Show</button></div>
+  <div class="col-12 col-md-auto"><button class="btn btn-primary">Show</button></div>
 </form>
 <?php if ($more): ?><p>Showing the first 500. Choose a shorter period to see the rest.</p><?php endif ?>
-<div class="table-panel">
+<div class="table-panel wide">
 <?php if (!$list): ?><div class="empty">No appointments in this period.</div><?php else: ?>
 <table class="table"><thead><tr><th>Date</th><th>Time</th><th>Token</th><th>Patient</th><th>Doctor</th><th>Source</th><th>Status</th><th></th></tr></thead><tbody>
 <?php foreach ($list as $a): $next = TRANSITIONS[$a['status']]; $start = strtotime("{$a['appt_date']} {$a['appt_time']}"); ?>
 <tr><td class="text-nowrap"><?= e(fmt_date($a['appt_date'])) ?></td><td class="text-nowrap"><?= e(fmt_time($a['appt_time'])) ?></td><td><?= e($a['token']) ?></td>
-<td><a href="patients.php?id=<?= $a['patient_id'] ?>"><?= e($a['patient']) ?></a></td><td><?= e($a['doctor']) ?></td><td><?= e($a['source']) ?></td><td><?= badge($a['status']) ?></td>
+<td class="main"><a href="patients.php?id=<?= $a['patient_id'] ?>"><?= e($a['patient']) ?></a></td><td><?= e($a['doctor']) ?></td><td><?= e($a['source']) ?></td><td><?= badge($a['status']) ?></td>
 <td class="text-end text-nowrap"><form method="post" class="d-inline-flex gap-1"><?= csrf_field() ?><input type="hidden" name="id" value="<?= $a['id'] ?>">
 <?php if (in_array($a['status'], ['Booked', 'Confirmed'], true) && $a['appt_date'] >= date('Y-m-d')): ?><a class="btn btn-sm btn-outline-secondary" href="<?= path('manage.php?k=' . $a['manage_key']) ?>">Reschedule</a><?php endif ?>
 <?php if (in_array('No-show', $next, true) && time() >= $start + 1800): ?><button class="btn btn-sm btn-outline-secondary" name="set" value="No-show">No-show</button><?php endif ?>

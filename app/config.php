@@ -3,11 +3,11 @@
 // config.local.example.php to config.local.php (which git ignores).
 $config = [
     'db_host'  => '127.0.0.1',
-    'db_name'  => 'h_automation',
+    'db_name'  => 'hospital_automation',
     'db_user'  => 'root',
     'db_pass'  => '',
     // Public address of the site, no trailing slash. Used in patient message links.
-    'base_url' => 'http://localhost/H-automation',
+    'base_url' => 'http://localhost/hospital-automation',
     'timezone' => 'Asia/Kolkata',
     'debug'    => false,
 ];

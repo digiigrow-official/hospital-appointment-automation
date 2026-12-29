@@ -38,8 +38,6 @@
 
 /* public pages */
 .narrow { max-width: 720px; }
-.site-head { background: var(--brand); padding: .9rem 0; }
-.site-head a { color: #fff; text-decoration: none; }
 .brand { font-size: 1.15rem; font-weight: 600; }
 .pick { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
 .pick.tight { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
@@ -54,7 +52,6 @@
 .token { font-size: 2.6rem; font-weight: 700; color: var(--brand); line-height: 1; }
 
 /* admin */
-.admin-nav { background: var(--brand-dark); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .75rem; }
 .tile { background: #fff; border: 1px solid var(--line); border-radius: .6rem; padding: .8rem 1rem; }
 .tile span { display: block; font-size: .85rem; color: #56645c; }
@@ -81,7 +78,7 @@
 .bar-row .fill { height: 14px; background: var(--brand); border-radius: 0 4px 4px 0; min-width: 2px; }
 .bar-row:hover .fill { background: var(--brand-dark); }
 .table { --bs-table-bg: #fff; }
-a:not(.btn, .nav-link, .site-head a, .navbar-brand) { color: var(--brand-dark); }
+a:not(.btn, .nav-link) { color: var(--brand-dark); }
 .nav-tabs .nav-link:not(.active), .nav-pills .nav-link:not(.active) { color: var(--brand-dark); }
 .tile b { white-space: nowrap; font-size: 1.45rem; }
 .tile.todo { background: #fdeec9; border-color: #e8cd84; }
