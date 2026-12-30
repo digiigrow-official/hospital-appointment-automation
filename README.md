@@ -1,4 +1,4 @@
-# H-automation: clinic and hospital appointments
+# Hospital automation: clinic and hospital appointments
 
 Online booking with live slots and tokens, reminders, a reception queue, follow-ups, feedback, multiple doctors and owner reports.
 Built with PHP 8.2, MySQL/MariaDB, Bootstrap 5 and plain JavaScript. No Composer or npm needed.
