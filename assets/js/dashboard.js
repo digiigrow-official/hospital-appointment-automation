@@ -1,15 +1,4 @@
 'use strict';
-const css = getComputedStyle(document.body), C1 = css.getPropertyValue('--series-1').trim(), C2 = css.getPropertyValue('--series-2').trim();
-const rupees = n => '₹' + n.toLocaleString('en-IN');
-const { trend, people } = HA;
-
-chart($('#trend'), { type: 'line', labels: trend.labels, titles: trend.titles, empty: 'No appointments in this period.',
-  series: [{ name: 'Scheduled', color: C1, values: trend.scheduled }, { name: 'Completed', color: C2, values: trend.completed }] });
-chart($('#fees'), { type: 'line', labels: trend.labels, titles: trend.titles, format: rupees, empty: 'No finished visits in this period.',
-  series: [{ name: 'Consultation fees', color: C1, values: trend.fees }] });
-chart($('#people'), { type: 'column', labels: people.labels, empty: 'No patients with an age and gender in this period.',
-  series: [{ name: 'Male', color: C1, values: people.Male }, { name: 'Female', color: C2, values: people.Female }] });
-
 const badge = (text, cls) => el('span', { class: `status s-${cls}` }, text);
 const line = (title, sub, end) => el('li', {}, el('div', {}, el('strong', {}, title), el('small', {}, sub)), end);
 

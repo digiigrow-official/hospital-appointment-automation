@@ -107,10 +107,8 @@ ok($s['total'] === 5 && $s['cancelled'] === 1 && $s['avg_wait'] === 14 && $s['re
 
 echo "Dashboard\n";
 $dash = dashboard_stats(7, $at('2030-01-13 12:00'));
-ok($dash['trend']['labels'] === ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] && $dash['trend']['completed'] === [0, 0, 1, 0, 0, 0, 0], 'a point for every day');
-ok(array_sum($dash['trend']['scheduled']) === 5 && $dash['fees_period'] === 500 && $dash['completed'] === 1, 'dashboard agrees with the report');
-$dash = dashboard_stats(84, $at('2030-01-13 12:00'));
-ok(count($dash['trend']['labels']) === 12 && $dash['trend']['scheduled'][11] === 5, 'long periods are grouped by week');
+ok($dash['report']['total'] === 5 && $dash['total_before'] === 0 && $dash['fees_period'] === 500 && $dash['completed'] === 1, 'dashboard agrees with the report');
+ok(dashboard_stats(7, $at('2030-01-20 12:00'))['total_before'] === 5, 'compares with the period before');
 ok(day_capacity('2030-01-07') === 52 && day_capacity('2030-01-13') === 0, 'slots a day can take');
 
 echo "Leave\n";

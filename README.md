@@ -41,7 +41,6 @@ Uses a separate `hospital_automation_test` database, which is deleted and rebuil
 | `app/slots.php`, `app/appointments.php` | Slots, booking, tokens, status changes |
 | `app/messages.php` | Every message text, and the outbox |
 | `app/dashboard.php`, `app/reports.php` | Numbers on the Dashboard and Reports pages |
-| `assets/js/charts.js` | The dashboard charts |
 | `app/jobs.php` | Timed work |
 | `database/` | Schema, sample data, installer |
 
