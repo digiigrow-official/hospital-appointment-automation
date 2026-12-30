@@ -20,7 +20,7 @@ admin_header('Today, ' . fmt_date(date('Y-m-d')), '<a class="btn btn-primary" hr
     <h2 id="done-title"></h2>
     <label class="form-label" for="followup">Follow-up date, if the doctor asked for one</label>
     <div class="input-group mb-3"><input class="form-control" type="date" id="followup"><button class="btn btn-outline-primary" type="button" id="default-days"></button></div>
-    <div class="d-flex justify-content-end gap-2"><button class="btn btn-outline-secondary" value="">Back</button><button class="btn btn-primary" value="save">Finish visit</button></div>
+    <div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-outline-secondary" onclick="this.closest('dialog').close('')">Back</button><button class="btn btn-primary" value="save">Finish visit</button></div>
   </form>
 </dialog>
 <?php admin_footer(['common.js', 'queue.js'], ['today' => date('Y-m-d')]);

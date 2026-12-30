@@ -33,9 +33,13 @@ if ($id) {
 
 $s = input('q');
 $like = '%' . addcslashes($s, '%_\\') . '%';
+$phone = $like;
+if (preg_match('/^[\d\s+()-]*\d[\d\s+()-]*$/', $s)) { // a number, however it was typed: 98765 43210, +91 98765 43210, 098765 43210
+    $phone = '%' . preg_replace('/^(?:91|0)(?=\d{10}$)/', '', preg_replace('/\D/', '', $s)) . '%';
+}
 $list = rows("SELECT p.*, (SELECT COUNT(*) FROM appointments a WHERE a.patient_id = p.id AND a.status = 'Done') visits,
     (SELECT MAX(appt_date) FROM appointments a WHERE a.patient_id = p.id AND a.status = 'Done') last_visit
-    FROM patients p WHERE p.name LIKE ? OR p.phone LIKE ? ORDER BY p.id DESC LIMIT 100", [$like, $like]);
+    FROM patients p WHERE p.name LIKE ? OR p.phone LIKE ? ORDER BY p.id DESC LIMIT 100", [$like, $phone]);
 admin_header('Patients');
 ?>
 <?php if ($s !== ''): ?><p>Results for “<?= e($s) ?>”. <a href="patients.php">Show all patients</a></p><?php endif ?>

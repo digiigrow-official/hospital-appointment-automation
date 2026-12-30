@@ -27,7 +27,8 @@ json_endpoint(function () {
         $guard = guard_text($in['reason'] ?? '');
         if ($guard === 'emergency') {
             // No booking: the patient is told to call now, and reception is alerted.
-            $phone = clean_phone($in['phone'] ?? '');
+            // A mistyped number must not hide the warning, so reception gets it as typed.
+            try { $phone = clean_phone($in['phone'] ?? ''); } catch (UserError) { $phone = mb_substr(trim($in['phone'] ?? ''), 0, 20) ?: 'no number'; }
             queue_message('emergency_alert', setting('reception_phone'),
                 ['name' => mb_substr($in['name'] ?? '', 0, 100), 'phone' => $phone],
                 ['dedupe' => "em:$phone:" . intdiv(time(), 600)]);
